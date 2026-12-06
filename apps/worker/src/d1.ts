@@ -2,7 +2,6 @@ import {
   BLOCKING_STATUSES,
   normalizeVendorName,
   resolveSettings,
-  ***REMOVED***,
   sha256Hex,
   type AccountingProvider,
   type Settings,
@@ -156,11 +155,12 @@ export function createD1Store(db: SqlDatabase): InvoiceStore {
           .bind(JSON.stringify(settings), now)
           .run();
       }
-      if (options.seedVendors) {
+      const seed = options?.vendors ?? [];
+      if (seed.length > 0) {
         const count = await db.prepare("SELECT COUNT(*) AS count FROM vendors").bind().first<{ count: number }>();
         if (!count || count.count === 0) {
           const now = new Date().toISOString();
-          for (const vendor of ***REMOVED***) {
+          for (const vendor of seed) {
             await db
               .prepare(
                 "INSERT INTO vendors (id, display_name, normalized_name, email, external_id, source, created_at) VALUES (?, ?, ?, ?, NULL, 'mock', ?)",

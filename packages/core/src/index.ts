@@ -73,5 +73,5 @@ export {
   type BillDraft,
   type PostAttempt,
 } from "./posting.js";
-***REMOVED***
+export { sampleDocumentLines, sampleDocumentPdf, type SampleDocument, type SampleLine } from "./sample-document.js";
 export { emailAuthOk, parseFromAddress, selectAttachment, senderAllowed, type AttachmentChoice } from "./intake.js";

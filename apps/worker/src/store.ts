@@ -100,8 +100,10 @@ export type InsertResult =
   | { kind: "replay"; invoice: InvoiceRow }
   | { kind: "duplicate"; invoice: InvoiceRow; duplicateOf: InvoiceRow };
 
+export type LocalVendor = { id: string; displayName: string; email: string | null };
+
 export interface InvoiceStore {
-  ensureDefaults(settings: Settings, options: { seedVendors: boolean }): Promise<ResolvedSettings>;
+  ensureDefaults(settings: Settings, options?: { vendors?: readonly LocalVendor[] }): Promise<ResolvedSettings>;
   insertReceived(input: InsertReceived): Promise<InsertResult>;
   getInvoice(id: string): Promise<InvoiceRow | null>;
   listInvoices(): Promise<InvoiceRow[]>;

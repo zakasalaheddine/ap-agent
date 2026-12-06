@@ -1,4 +1,4 @@
-import { BLOCKING_STATUSES, resolveSettings, ***REMOVED***, type Settings, type ValidatedLine, type VendorAlias } from "@apagent/core";
+import { BLOCKING_STATUSES, resolveSettings, type Settings, type ValidatedLine, type VendorAlias } from "@apagent/core";
 import {
   DuplicateKeyError,
   toExisting,
@@ -72,9 +72,9 @@ export function createMemoryStore(): InvoiceStore {
       if (!settingsVersion) {
         settingsVersion = { version: 1, json: structuredClone(settings) };
       }
-      if (options.seedVendors && vendors.length === 0) {
-        for (const vendor of ***REMOVED***) {
-          vendors.push({ ...vendor, source: "mock" });
+      if (vendors.length === 0) {
+        for (const vendor of options?.vendors ?? []) {
+          vendors.push({ ...vendor, source: "local" });
         }
       }
       return resolveSettings(settingsVersion);

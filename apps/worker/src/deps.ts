@@ -18,7 +18,7 @@ export async function buildRunnerDeps(env: Env): Promise<RunnerDeps> {
   assertNotProductionQuickBooks(env.QBO_ENVIRONMENT);
   const store = createD1Store(env.DB);
   const settings = await store.ensureDefaults(DEFAULT_SETTINGS, {
-    seedVendors: env.ACCOUNTING_PROVIDER !== "qbo",
+    vendors: env.ACCOUNTING_PROVIDER === "qbo" ? [] : vendorsFromEnv(env.FIXTURE_VENDORS),
   });
   return {
     store,
@@ -98,6 +98,24 @@ async function accountingFor(env: Env, store: ReturnType<typeof createD1Store>):
   }
   if (!accessToken) throw new Error("QBO_ACCESS_TOKEN is not set");
   return createQboProvider({ realmId, accessToken });
+}
+
+function vendorsFromEnv(raw: string | undefined): { id: string; displayName: string; email: string | null }[] {
+  const trimmed = raw?.trim();
+  if (!trimmed) return [];
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(trimmed);
+  } catch {
+    return [];
+  }
+  if (!Array.isArray(parsed)) return [];
+  return parsed.flatMap((item) => {
+    if (!item || typeof item !== "object") return [];
+    const row = item as { id?: unknown; displayName?: unknown; email?: unknown };
+    if (typeof row.id !== "string" || typeof row.displayName !== "string") return [];
+    return [{ id: row.id, displayName: row.displayName, email: typeof row.email === "string" ? row.email : null }];
+  });
 }
 
 function blankToUndefined(value: string | undefined): string | undefined {

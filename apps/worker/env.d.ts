@@ -7,4 +7,5 @@ interface Env {
   QBO_REFRESH_TOKEN?: string;
   QBO_ACCESS_TOKEN?: string;
   QBO_REALM_ID?: string;
+  FIXTURE_VENDORS?: string;
 }

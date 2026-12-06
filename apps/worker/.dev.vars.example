@@ -12,6 +12,10 @@ QBO_ENVIRONMENT=sandbox
 ANTHROPIC_MODEL=claude-haiku-4-5
 INTAKE_SENDER_ALLOWLIST=
 
+# Optional JSON array of local vendors. Leave empty in git.
+# A real list belongs only in .dev.vars or fixtures/vendors.json. Both are gitignored.
+FIXTURE_VENDORS=
+
 # Leave blank unless EXTRACTOR=claude. Never commit a real key.
 ANTHROPIC_API_KEY=
 

@@ -7,3 +7,7 @@ dist
 .DS_Store
 coverage
 .pnpm-store
+fixtures/
+testdata/
+samples/
+*.pdf
