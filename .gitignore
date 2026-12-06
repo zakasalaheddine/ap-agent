@@ -1,0 +1,9 @@
+node_modules
+dist
+.wrangler
+.dev.vars
+.mf
+*.log
+.DS_Store
+coverage
+.pnpm-store
