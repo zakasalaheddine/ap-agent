@@ -59,10 +59,12 @@ export interface AccountingProvider {
   attachFile(billId: string, file: AttachmentInput): Promise<{ id: string }>;
 }
 
+export type AccountingMethod = "listVendors" | "createVendor" | "findBill" | "createBill" | "attachFile";
+
 export type MemoryAccounting = AccountingProvider & {
   bills: AccountingBill[];
   attachments: { id: string; billId: string; filename: string }[];
-  failNext(status: number, times: number): void;
+  failNext(status: number, times: number, method?: AccountingMethod): void;
 };
 
 export function createMemoryAccountingProvider(seed: AccountingVendor[] = []): MemoryAccounting {
@@ -71,10 +73,11 @@ export function createMemoryAccountingProvider(seed: AccountingVendor[] = []): M
   const attachments: { id: string; billId: string; filename: string }[] = [];
   let failures = 0;
   let failureStatus = 500;
+  let failureMethod: AccountingMethod | undefined;
   let sequence = 0;
 
-  async function maybeFail(): Promise<void> {
-    if (failures > 0) {
+  async function maybeFail(method: AccountingMethod): Promise<void> {
+    if (failures > 0 && (failureMethod === undefined || failureMethod === method)) {
       failures -= 1;
       throw new ProviderHttpError(failureStatus, `synthetic provider failure ${failureStatus}`);
     }
@@ -84,16 +87,17 @@ export function createMemoryAccountingProvider(seed: AccountingVendor[] = []): M
     name: "mock",
     bills,
     attachments,
-    failNext(status: number, times: number) {
+    failNext(status: number, times: number, method?: AccountingMethod) {
       failureStatus = status;
       failures = times;
+      failureMethod = method;
     },
     async listVendors() {
-      await maybeFail();
+      await maybeFail("listVendors");
       return vendors.map((vendor) => ({ ...vendor }));
     },
     async createVendor(input) {
-      await maybeFail();
+      await maybeFail("createVendor");
       const existing = vendors.find((vendor) => vendor.displayName.toLowerCase() === input.displayName.toLowerCase());
       if (existing) return { ...existing };
       sequence += 1;
@@ -102,7 +106,7 @@ export function createMemoryAccountingProvider(seed: AccountingVendor[] = []): M
       return { ...created };
     },
     async findBill(query) {
-      await maybeFail();
+      await maybeFail("findBill");
       return (
         bills.find(
           (bill) =>
@@ -113,7 +117,7 @@ export function createMemoryAccountingProvider(seed: AccountingVendor[] = []): M
       );
     },
     async createBill(input, options) {
-      await maybeFail();
+      await maybeFail("createBill");
       const existing = bills.find((bill) => bill.idempotencyKey === options.idempotencyKey);
       if (existing) return { ...existing };
       sequence += 1;
@@ -129,7 +133,7 @@ export function createMemoryAccountingProvider(seed: AccountingVendor[] = []): M
       return { ...bill };
     },
     async attachFile(billId, file) {
-      await maybeFail();
+      await maybeFail("attachFile");
       if (!bills.some((bill) => bill.id === billId)) {
         throw new ProviderHttpError(404, "bill not found");
       }

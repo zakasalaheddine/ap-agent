@@ -50,6 +50,7 @@ export {
   type AccountingVendor,
   type AttachmentInput,
   type CreateBillInput,
+  type AccountingMethod,
   type MemoryAccounting,
 } from "./accounting.js";
 export { RetryableError, isRetryableError, withRetry } from "./retry.js";

@@ -1,0 +1,20 @@
+{
+  "name": "@apagent/worker",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler d1 migrations apply ap-agent --local -y && wrangler dev --port 8787 --local",
+    "typecheck": "tsc --noEmit",
+    "types": "wrangler types --strict-vars false"
+  },
+  "dependencies": {
+    "@apagent/core": "workspace:*",
+    "hono": "^4.10.7",
+    "postal-mime": "^2.5.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.30",
+    "wrangler": "^4.54.0"
+  }
+}
