@@ -4,6 +4,8 @@ An accounts-payable agent. A signed intake feeds a model that only reads the pag
 
 Nothing in this repository is a stored invoice, vendor list, or client file. Tests and `pnpm demo` build a document in memory when they run.
 
+The Grok Bot edition is the `apctl` CLI below. The Worker stays in the repo as the durable edition. The bot's skills call the CLI; the model does not do the arithmetic.
+
 ## What a request does
 
 1. Intake accepts a PDF or image from Email Routing, or from `POST /api/test/invoices` signed with HMAC. A missing secret is a 401.
@@ -108,7 +110,42 @@ QuickBooks account ids in the default map are `local:` placeholders. The sandbox
 
 ## Tests
 
-`pnpm test` and `pnpm typecheck`.
+`pnpm test` and `pnpm typecheck`. `pnpm guard` fails the checkout if a PDF, image, spreadsheet, message file, fixture directory, or non-example address is tracked.
+
+## Grok Bot CLI
+
+`apctl` reads JSON and writes JSON. A non-zero exit is an error object. State lives in `AP_HOME` (default `~/.ap-agent`), which must sit outside any git work tree. The directory is mode 700. Node 24 is the intended runtime; Node 22.13 or newer works because both ship `node:sqlite`. On Node 22 that module prints an experimental warning on stderr. stdout is only the JSON result.
+
+```bash
+pnpm install
+pnpm --filter @apagent/cli build
+export AP_HOME="$(mktemp -d)"
+cp settings.example.json "$AP_HOME/settings.json"
+OUT="$(mktemp)"
+rm "$OUT"
+node packages/cli/dist/apctl.mjs demo-invoice --scenario over_limit --out "$OUT"
+node packages/cli/dist/apctl.mjs check --home "$AP_HOME" --pdf "$OUT" --submitter sender@example.com
+node packages/cli/dist/apctl.mjs slack-card --home "$AP_HOME" --invoice AP-0001
+node packages/cli/dist/apctl.mjs decide --home "$AP_HOME" --invoice AP-0001 --action approve --by approver@example.com
+node packages/cli/dist/apctl.mjs post --home "$AP_HOME" --invoice AP-0001
+node packages/cli/dist/apctl.mjs ledger verify --home "$AP_HOME"
+```
+
+`demo-invoice` refuses a path inside a git work tree. `check --pdf` reads only the synthetic marker PDF this command writes. A real invoice is `apctl check --file` with the model's extraction JSON plus `pdfPath`. `post` uses the mock ledger unless `settings.accounting.mode` is `qbo_sandbox` and the token file from settings is present. QuickBooks production is refused. Copy `settings.example.json`; do not commit a filled-in `settings.json` or a token file.
+
+| Command | Role |
+|---|---|
+| `schema` | Extraction JSON schema and the copy-as-printed prompt |
+| `validate` | Issues for one extraction. Does not write the ledger |
+| `check` | Validate, duplicates, vendor match, and route. Writes the invoice |
+| `decide` | `approve` or `reject` from `pending_approval`. Allowlist, and approver is not the submitter when configured |
+| `post` | Mock by default. Sandbox QuickBooks only in `qbo_sandbox` with a mode-600 token file, an idempotency key, and the PDF attached |
+| `ledger list`, `ledger show`, `ledger verify` | Rows, one invoice, and the hash-chained event log |
+| `digest --since` | Counts, pending older than 24 hours, posted total, oldest open item, audit head |
+| `demo-invoice` | One synthetic PDF for `happy`, `over_limit`, `duplicate`, `new_vendor`, `math_error`, or `not_invoice` |
+| `slack-card` | The approval message. `--channel` and `--ts` record where it was posted |
+
+`autoPost` defaults to false, so a clean bill still waits for a human. The account map's `local:` ids are fine for the mock and refused for QuickBooks until they are replaced. Skill drafts in `skills/` name the `apctl` calls and stay free of channel ids and real addresses.
 
 ## Not done yet
 

@@ -1,0 +1,28 @@
+{
+  "name": "@apagent/cli",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "bin": {
+    "apctl": "./dist/apctl.mjs"
+  },
+  "exports": {
+    ".": "./src/run.ts"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "typecheck": "tsc --noEmit",
+    "start": "node dist/apctl.mjs"
+  },
+  "dependencies": {
+    "@apagent/core": "workspace:*",
+    "@apagent/ledger-sqlite": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.30",
+    "esbuild": "^0.25.12"
+  },
+  "engines": {
+    "node": ">=22.13"
+  }
+}

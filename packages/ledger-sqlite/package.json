@@ -1,0 +1,21 @@
+{
+  "name": "@apagent/ledger-sqlite",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@apagent/core": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.30"
+  },
+  "engines": {
+    "node": ">=22.13"
+  }
+}

@@ -11,3 +11,9 @@ fixtures/
 testdata/
 samples/
 *.pdf
+settings.json
+qbo-tokens.json
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+post.lock

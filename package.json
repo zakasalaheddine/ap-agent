@@ -4,11 +4,14 @@
   "type": "module",
   "packageManager": "pnpm@10.33.4",
   "engines": {
-    "node": ">=22"
+    "node": ">=22.13"
   },
   "scripts": {
     "test": "vitest run",
     "typecheck": "pnpm -r --if-present typecheck",
+    "build": "pnpm -r --if-present build",
+    "guard": "node scripts/guard-repo.mjs",
+    "apctl": "pnpm --filter @apagent/cli start",
     "dev": "pnpm --filter @apagent/worker dev",
     "demo": "tsx apps/worker/scripts/post-sample.ts"
   },

@@ -154,7 +154,7 @@ describe("generated documents", () => {
   });
 
   it("holds an unknown vendor, a low score, a large total, and a foreign currency", async () => {
-    const unknown = await evaluate(document({ vendor: "Other Example", email: "ap@other.example", number: "DOC-2" }));
+    const unknown = await evaluate(document({ vendor: "Other Example", email: "ap@other.example.net", number: "DOC-2" }));
     expect(unknown.decision.route).toBe("approval");
     expect(codes(unknown.decision)).toContain("new_vendor");
     const low = await evaluate(document({ confidence: "0.40", number: "DOC-3" }));
