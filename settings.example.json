@@ -1,0 +1,46 @@
+{
+  "autoApproveLimit": 500,
+  "minConfidence": 0.9,
+  "homeCurrency": "USD",
+  "newVendorNeedsApproval": true,
+  "autoPost": false,
+  "paymentTermsDays": 30,
+  "vendorAutoMatchThreshold": 0.92,
+  "vendorSuggestThreshold": 0.75,
+  "approvalTimeoutHours": 48,
+  "reminderHours": 24,
+  "maxPostAttempts": 3,
+  "nearDuplicateDays": 7,
+  "requireApproverNotSubmitter": true,
+  "approvers": ["approver@example.com"],
+  "channels": {
+    "approvals": "",
+    "ops": ""
+  },
+  "senderAllowlist": ["ap@example.com"],
+  "categoryAccounts": {
+    "office_supplies": "local:office-supplies",
+    "software": "local:software",
+    "professional_services": "local:professional-services",
+    "travel": "local:travel",
+    "meals": "local:meals",
+    "utilities": "local:utilities",
+    "rent": "local:rent",
+    "insurance": "local:insurance",
+    "marketing": "local:marketing",
+    "freight": "local:freight",
+    "equipment": "local:equipment",
+    "repairs": "local:repairs",
+    "other": "local:other",
+    "tax": "local:tax",
+    "shipping": "local:shipping"
+  },
+  "accounting": {
+    "system": "mock",
+    "mode": "mock",
+    "tokenFile": "qbo-tokens.json",
+    "realmId": ""
+  },
+  "digestDay": "monday",
+  "retentionDays": 365
+}

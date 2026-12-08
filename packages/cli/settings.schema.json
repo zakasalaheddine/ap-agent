@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.com/ap-agent/settings.schema.json",
+  "title": "AP Agent settings",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "autoApproveLimit": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "description": "Home-currency major units. At or above this total, a human must approve."
+    },
+    "minConfidence": { "type": "number", "minimum": 0, "maximum": 1 },
+    "homeCurrency": { "type": "string", "pattern": "^[A-Za-z]{3}$" },
+    "newVendorNeedsApproval": { "type": "boolean" },
+    "autoPost": {
+      "type": "boolean",
+      "description": "When false, a clean invoice still waits for a human. Default false."
+    },
+    "paymentTermsDays": { "type": "integer", "minimum": 1, "maximum": 365 },
+    "vendorAutoMatchThreshold": { "type": "number", "minimum": 0, "maximum": 1 },
+    "vendorSuggestThreshold": { "type": "number", "minimum": 0, "maximum": 1 },
+    "approvalTimeoutHours": { "type": "integer", "minimum": 1, "maximum": 8760 },
+    "reminderHours": { "type": "integer", "minimum": 1, "maximum": 336 },
+    "maxPostAttempts": { "type": "integer", "minimum": 1, "maximum": 8 },
+    "nearDuplicateDays": { "type": "integer", "minimum": 0, "maximum": 90 },
+    "requireApproverNotSubmitter": { "type": "boolean" },
+    "approvers": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 },
+      "description": "Allowlist of approver ids. Empty means nobody can approve."
+    },
+    "channels": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "approvals": { "type": "string" },
+        "ops": { "type": "string" }
+      }
+    },
+    "senderAllowlist": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 },
+      "description": "Mail senders who may start intake. Empty means nobody."
+    },
+    "categoryAccounts": {
+      "type": "object",
+      "additionalProperties": { "type": "string", "minLength": 1 },
+      "description": "Expense category, tax, and shipping to accounting account ids. local: values are refused when posting to QuickBooks."
+    },
+    "accounting": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "system": { "type": "string", "enum": ["mock", "qbo"] },
+        "mode": {
+          "type": "string",
+          "enum": ["mock", "qbo_sandbox"],
+          "description": "qbo_sandbox posts only when the token file exists. Any other mode stays on the mock."
+        },
+        "tokenFile": { "type": "string", "minLength": 1 },
+        "realmId": { "type": "string", "pattern": "^[A-Za-z0-9]*$" }
+      }
+    },
+    "digestDay": {
+      "type": "string",
+      "enum": ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"]
+    },
+    "retentionDays": { "type": "integer", "minimum": 1, "maximum": 3650 }
+  }
+}

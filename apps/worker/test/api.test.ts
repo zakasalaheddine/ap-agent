@@ -119,7 +119,7 @@ describe("review API", () => {
     const { app, accounting } = await harness();
     const fresh = await postDocument(
       app,
-      document({ vendor: "Other Example", email: "ap@other.example", number: "DOC-2" }),
+      document({ vendor: "Other Example", email: "ap@other.example.net", number: "DOC-2" }),
     );
     expect(fresh.payload.status).toBe("pending_approval");
     const samePerson = await app.request(`/api/invoices/${fresh.payload.id}/approve`, {
